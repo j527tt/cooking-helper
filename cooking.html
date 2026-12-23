@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動煮飯小幫手</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    button { padding: 0.5rem 0.9rem; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; margin-right: 0.5rem; }
+    .active-btn { background: #222; color: #fff; border-color: #222; }
+    .step-box { background: #f8f9fa; padding: 1rem; border-radius: 10px; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1 id="recipe-title"></h1>
+  <div>
+    <span>份量：</span>
+    <button id="btn-1" onclick="setServings(1)">1 人份</button>
+    <button id="btn-2" onclick="setServings(2)" class="active-btn">2 人份</button>
+    <button id="btn-4" onclick="setServings(4)">4 人份</button>
+  </div>
+
+  <div class="card" style="margin-top: 1rem;">
+    <h2>食材清單</h2>
+    <ul id="ingredients-list"></ul>
+  </div>
+
+  <div class="card">
+    <h2>烹調步驟</h2>
+    <div class="step-box">
+      <strong id="step-indicator"></strong>
+      <p id="step-text"></p>
+      <button id="timer-btn" onclick="startTimer()" style="display:none;"></button>
+      <span id="timer-display"></span>
+    </div>
+    <button onclick="prevStep()">上一步</button>
+    <button onclick="nextStep()">下一步</button>
+  </div>
+
+  <script>
+    const recipe = {
+      title: "番茄炒蛋",
+      baseServings: 2,
+      ingredients: [
+        { name: "雞蛋", amount: 3, unit: "顆" },
+        { name: "牛番茄", amount: 2, unit: "顆" },
+        { name: "鹽巴", amount: 0.5, unit: "茶匙" },
+        { name: "番茄醬", amount: 1, unit: "大匙" }
+      ],
+      steps: [
+        { text: "番茄洗淨切塊；雞蛋打入碗中加少許鹽打散。", seconds: 0 },
+        { text: "熱鍋倒油，倒入蛋液炒至約七分熟後先盛起備用。", seconds: 60 },
+        { text: "原鍋下番茄拌炒出汁，加番茄醬與少許水中小火燉煮。", seconds: 120 },
+        { text: "倒回炒蛋快速拌勻，試味道加鹽即可起鍋。", seconds: 0 }
+      ]
+    };
+
+    let currentServings = 2;
+    let currentStep = 0;
+    let timerInterval = null;
+
+    function renderIngredients() {
+      const ratio = currentServings / recipe.baseServings;
+      const ul = document.getElementById("ingredients-list");
+      ul.innerHTML = "";
+      recipe.ingredients.forEach((item, idx) => {
+        const qty = Number((item.amount * ratio).toFixed(2));
+        const li = document.createElement("li");
+        li.innerHTML = `<label><input type="checkbox" id="ing-${idx}"> ${item.name}：<strong>${qty}</strong> ${item.unit}</label>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderStep() {
+      clearInterval(timerInterval);
+      document.getElementById("timer-display").textContent = "";
+      const step = recipe.steps[currentStep];
+      document.getElementById("step-indicator").textContent = `步驟 ${currentStep + 1} / ${recipe.steps.length}`;
+      document.getElementById("step-text").textContent = step.text;
+
+      const timerBtn = document.getElementById("timer-btn");
+      if (step.seconds > 0) {
+        timerBtn.style.display = "inline-block";
+        timerBtn.textContent = `啟動計時（${step.seconds} 秒）`;
+      } else {
+        timerBtn.style.display = "none";
+      }
+    }
+
+    function setServings(n) {
+      currentServings = n;
+      [1, 2, 4].forEach(num => {
+        document.getElementById(`btn-${num}`).classList.toggle("active-btn", num === n);
+      });
+      renderIngredients();
+    }
+
+    function prevStep() {
+      if (currentStep > 0) { currentStep--; renderStep(); }
+    }
+
+    function nextStep() {
+      if (currentStep < recipe.steps.length - 1) { currentStep++; renderStep(); }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      let left = recipe.steps[currentStep].seconds;
+      const display = document.getElementById("timer-display");
+      display.textContent = `剩餘 ${left} 秒`;
+      timerInterval = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          display.textContent = "時間到！";
+        } else {
+          display.textContent = `剩餘 ${left} 秒`;
+        }
+      }, 1000);
+    }
+
+    document.getElementById("recipe-title").textContent = recipe.title;
+    renderIngredients();
+    renderStep();
+  </script>
+</body>
+</html>
