@@ -3,124 +3,1070 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>互動煮飯小幫手</title>
+  <title>膳錄 · 中華料理互動手冊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
-    button { padding: 0.5rem 0.9rem; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; margin-right: 0.5rem; }
-    .active-btn { background: #222; color: #fff; border-color: #222; }
-    .step-box { background: #f8f9fa; padding: 1rem; border-radius: 10px; margin: 1rem 0; }
+    :root {
+      --paper: #f5f0e6;
+      --paper-elevated: #fbf8f2;
+      --paper-ruled: rgba(120, 96, 68, 0.08);
+      --ink: #1e1b18;
+      --ink-muted: #5c5349;
+      --ink-faint: #8c8072;
+      --cinnabar: #9e2a2b;
+      --cinnabar-deep: #7a1d1e;
+      --celadon: #2f5d50;
+      --ochre: #9a6b26;
+      --line: rgba(46, 36, 26, 0.16);
+      --line-strong: rgba(46, 36, 26, 0.34);
+      --shadow: 0 18px 42px rgba(34, 24, 15, 0.08), 0 2px 6px rgba(34, 24, 15, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      line-height: 1.8;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(158, 42, 43, 0.045), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(47, 93, 80, 0.05), transparent 45%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          var(--paper-ruled) 31px,
+          var(--paper-ruled) 32px
+        );
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    .scroll-sheet {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--paper-elevated);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow);
+      position: relative;
+      padding: 2.25rem 2.25rem 2.5rem;
+    }
+
+    /* 古籍雙線邊框 */
+    .scroll-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }
+
+    /* 菜譜切換列 */
+    .dish-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px dashed var(--line-strong);
+    }
+
+    .dish-switcher-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.16em;
+    }
+
+    .dish-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .dish-tab.active-dish,
+    .dish-tab.active-dish:hover:not(:disabled) {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper-elevated);
+      font-weight: 700;
+    }
+
+    /* 頂部卷軸眉批與朱文印章 */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line-strong);
+      position: relative;
+    }
+
+    .kicker {
+      font-size: 0.82rem;
+      letter-spacing: 0.28em;
+      color: var(--cinnabar);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    h1#recipe-title {
+      margin: 0;
+      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 0.4rem 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .seal {
+      flex-shrink: 0;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #fbf8f2;
+      background: var(--cinnabar);
+      border: 1px solid var(--cinnabar-deep);
+      padding: 0.55rem 0.38rem;
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.35);
+      user-select: none;
+    }
+
+    /* 份量控制列 */
+    .servings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      margin: 1.5rem 0 1.25rem;
+      padding: 0.85rem 1.1rem;
+      background: rgba(154, 107, 38, 0.055);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .servings-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.12em;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* 熱量與成本摘要列 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.85rem;
+    }
+
+    .metric-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 0.85rem 1.05rem;
+      position: relative;
+    }
+
+    .metric-card.kcal-card {
+      border-top: 3px solid var(--celadon);
+    }
+
+    .metric-card.cost-card {
+      border-top: 3px solid var(--ochre);
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .metric-total {
+      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .kcal-card .metric-total {
+      color: var(--celadon);
+    }
+
+    .cost-card .metric-total {
+      color: var(--ochre);
+    }
+
+    .metric-unit {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-left: 0.2rem;
+    }
+
+    .metric-per-serving {
+      font-size: 0.8rem;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-note {
+      margin: 0.3rem 0 0;
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.03em;
+    }
+
+    button {
+      font-family: "Noto Serif TC", "PingFang TC", sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      padding: 0.48rem 0.95rem;
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--cinnabar);
+      color: var(--cinnabar);
+      background: rgba(158, 42, 43, 0.04);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .active-btn,
+    .active-btn:hover:not(:disabled) {
+      background: var(--cinnabar);
+      border-color: var(--cinnabar-deep);
+      color: #fbf8f2;
+      font-weight: 600;
+    }
+
+    .btn-celadon {
+      background: var(--celadon);
+      border-color: #22443a;
+      color: #fbf8f2;
+      font-weight: 600;
+    }
+
+    .btn-celadon:hover:not(:disabled) {
+      background: #254b40;
+      border-color: #1a352d;
+      color: #fbf8f2;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink-muted);
+    }
+
+    /* 章節區塊 */
+    .section-block {
+      margin-bottom: 2rem;
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .section-header h2::before {
+      content: "◆";
+      font-size: 0.72rem;
+      color: var(--cinnabar);
+    }
+
+    .section-meta {
+      font-size: 0.82rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.08em;
+    }
+
+    /* 食材清單 */
+    #ingredients-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.65rem 1.25rem;
+    }
+
+    .ing-item {
+      border-bottom: 1px dashed var(--line);
+      padding: 0.5rem 0.25rem;
+      transition: opacity 0.2s ease;
+    }
+
+    .ing-item label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .ing-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .ing-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 2px;
+      background: var(--paper-elevated);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .ing-item input[type="checkbox"]:checked {
+      background: var(--celadon);
+      border-color: var(--celadon);
+    }
+
+    .ing-item input[type="checkbox"]:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #fbf8f2;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .ing-item.checked {
+      opacity: 0.52;
+    }
+
+    .ing-item.checked .ing-name,
+    .ing-item.checked .ing-qty,
+    .ing-item.checked .ing-sub {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .ing-name {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .ing-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .ing-qty {
+      font-variant-numeric: tabular-nums;
+      color: var(--ochre);
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 0.94rem;
+    }
+
+    .ing-sub {
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* 步驟進度條 */
+    .step-progress {
+      display: grid;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-pip {
+      height: 4px;
+      background: var(--line);
+      border-radius: 1px;
+      transition: background-color 0.25s ease;
+    }
+
+    .step-pip.done {
+      background: var(--celadon);
+    }
+
+    .step-pip.current {
+      background: var(--cinnabar);
+    }
+
+    /* 烹調步驟卡 */
+    .step-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--cinnabar);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    #step-indicator {
+      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cinnabar);
+      letter-spacing: 0.08em;
+    }
+
+    .step-heat-tag {
+      font-size: 0.78rem;
+      padding: 0.15rem 0.55rem;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      background: var(--paper-elevated);
+    }
+
+    #step-text {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px dashed var(--line);
+    }
+
+    .timer-row[hidden] {
+      display: none;
+    }
+
+    #timer-display {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+      color: var(--celadon);
+      margin-left: 0.25rem;
+    }
+
+    #timer-display.done {
+      color: var(--cinnabar);
+    }
+
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 560px) {
+      .scroll-sheet {
+        padding: 1.5rem 1.15rem 1.85rem;
+      }
+
+      .step-nav {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .step-nav .btn-group {
+        justify-content: space-between;
+      }
+
+      .step-nav button {
+        flex: 1;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1 id="recipe-title"></h1>
-  <div>
-    <span>份量：</span>
-    <button id="btn-1" onclick="setServings(1)">1 人份</button>
-    <button id="btn-2" onclick="setServings(2)" class="active-btn">2 人份</button>
-    <button id="btn-4" onclick="setServings(4)">4 人份</button>
-  </div>
+  <main class="scroll-sheet">
+    <nav class="dish-switcher" aria-label="切換菜譜">
+      <span class="dish-switcher-label">選譜</span>
+      <div id="dish-tabs" class="dish-tabs" role="tablist" aria-label="菜色列表"></div>
+    </nav>
 
-  <div class="card" style="margin-top: 1rem;">
-    <h2>食材清單</h2>
-    <ul id="ingredients-list"></ul>
-  </div>
+    <header class="masthead">
+      <div>
+        <div id="recipe-kicker" class="kicker"></div>
+        <h1 id="recipe-title"></h1>
+        <p id="recipe-subtitle" class="subtitle"></p>
+      </div>
+      <div id="recipe-seal" class="seal" aria-label="膳錄印章"></div>
+    </header>
 
-  <div class="card">
-    <h2>烹調步驟</h2>
-    <div class="step-box">
-      <strong id="step-indicator"></strong>
-      <p id="step-text"></p>
-      <button id="timer-btn" onclick="startTimer()" style="display:none;"></button>
-      <span id="timer-display"></span>
-    </div>
-    <button onclick="prevStep()">上一步</button>
-    <button onclick="nextStep()">下一步</button>
-  </div>
+    <section class="servings-bar" aria-label="用餐份量設定">
+      <span class="servings-label">席次份量</span>
+      <div class="btn-group" role="group" aria-label="選擇份量">
+        <button id="btn-1" type="button" onclick="setServings(1)">一人獨酌</button>
+        <button id="btn-2" type="button" onclick="setServings(2)" class="active-btn">二人對坐</button>
+        <button id="btn-4" type="button" onclick="setServings(4)">四人合席</button>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="熱量與成本估算">
+      <div class="metric-card kcal-card">
+        <div class="metric-label">熱量估算（含烹調用油）</div>
+        <div class="metric-value-row">
+          <div>
+            <span id="total-kcal" class="metric-total"></span>
+            <span class="metric-unit">kcal</span>
+          </div>
+          <span id="per-serving-kcal" class="metric-per-serving"></span>
+        </div>
+        <p class="metric-note">依各食材基準用量按比例推算</p>
+      </div>
+
+      <div class="metric-card cost-card">
+        <div class="metric-label">估計食材成本</div>
+        <div class="metric-value-row">
+          <div>
+            <span id="total-cost" class="metric-total"></span>
+            <span class="metric-unit">元</span>
+          </div>
+          <span id="per-serving-cost" class="metric-per-serving"></span>
+        </div>
+        <p class="metric-note">零售市價參考估值，不含瓦斯與水電</p>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="ing-heading">
+      <div class="section-header">
+        <h2 id="ing-heading">備料清單</h2>
+        <span id="ing-counter" class="section-meta"></span>
+      </div>
+      <ul id="ingredients-list"></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="step-heading">
+      <div class="section-header">
+        <h2 id="step-heading">烹調次第</h2>
+        <span id="step-counter" class="section-meta"></span>
+      </div>
+
+      <div id="step-progress" class="step-progress" aria-hidden="true"></div>
+
+      <div class="step-box">
+        <div class="step-top">
+          <strong id="step-indicator"></strong>
+          <span id="step-heat" class="step-heat-tag"></span>
+        </div>
+        <p id="step-text"></p>
+
+        <div id="timer-row" class="timer-row" hidden>
+          <button id="timer-btn" type="button" class="btn-celadon" onclick="toggleTimer()"></button>
+          <button id="timer-reset-btn" type="button" class="btn-ghost" onclick="resetTimer()">重設計時</button>
+          <span id="timer-display" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <span id="step-tip" class="section-meta"></span>
+        <div class="btn-group">
+          <button id="prev-btn" type="button" onclick="prevStep()">上一道序</button>
+          <button id="next-btn" type="button" class="active-btn" onclick="nextStep()">下一道序</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const recipe = {
-      title: "番茄炒蛋",
-      baseServings: 2,
-      ingredients: [
-        { name: "雞蛋", amount: 3, unit: "顆" },
-        { name: "牛番茄", amount: 2, unit: "顆" },
-        { name: "鹽巴", amount: 0.5, unit: "茶匙" },
-        { name: "番茄醬", amount: 1, unit: "大匙" }
-      ],
-      steps: [
-        { text: "番茄洗淨切塊；雞蛋打入碗中加少許鹽打散。", seconds: 0 },
-        { text: "熱鍋倒油，倒入蛋液炒至約七分熟後先盛起備用。", seconds: 60 },
-        { text: "原鍋下番茄拌炒出汁，加番茄醬與少許水中小火燉煮。", seconds: 120 },
-        { text: "倒回炒蛋快速拌勻，試味道加鹽即可起鍋。", seconds: 0 }
-      ]
+    // kcal 與 cost 皆為每「基準份量（baseServings）」下該項食材的估計值
+    const recipes = {
+      tomatoEgg: {
+        id: "tomatoEgg",
+        tabLabel: "番茄炒蛋",
+        kicker: "家常膳錄 · 火候與分寸",
+        title: "番茄炒蛋",
+        subtitle: "酸甜潤口、蛋嫩汁濃，依食客席次自動推算用料、熱量與成本",
+        seal: "食必求真",
+        tip: "依序掌勺，切忌急火焦底",
+        baseServings: 2,
+        cookingOilKcal: 120,
+        cookingOilCost: 5,
+        ingredients: [
+          { name: "雞蛋", amount: 3, unit: "顆", kcal: 216, cost: 24 },
+          { name: "牛番茄", amount: 2, unit: "顆", kcal: 64, cost: 36 },
+          { name: "鹽巴", amount: 0.5, unit: "茶匙", kcal: 0, cost: 1 },
+          { name: "番茄醬", amount: 1, unit: "大匙", kcal: 18, cost: 4 }
+        ],
+        steps: [
+          {
+            heat: "備料",
+            text: "番茄洗淨切塊；雞蛋打入碗中加少許鹽打散。",
+            seconds: 0
+          },
+          {
+            heat: "中火 · 滑蛋",
+            text: "熱鍋倒油，倒入蛋液炒至約七分熟後先盛起備用。",
+            seconds: 60
+          },
+          {
+            heat: "中小火 · 出汁",
+            text: "原鍋下番茄拌炒出汁，加番茄醬與少許水中小火燉煮。",
+            seconds: 120
+          },
+          {
+            heat: "大火 · 勾芡收汁",
+            text: "倒回炒蛋快速拌勻，試味道加鹽即可起鍋。",
+            seconds: 0
+          }
+        ]
+      },
+      steamedPerch: {
+        id: "steamedPerch",
+        tabLabel: "清蒸鱸魚",
+        kicker: "蒸鮮雅饌 · 去腥守嫩",
+        title: "清蒸鱸魚",
+        subtitle: "水沸入鍋、鎖住魚汁，蔥絲薑絲提鮮而不搶味",
+        seal: "鮮嫩清雅",
+        tip: "水滾再入蒸鍋，蒸熟後倒掉腥水再淋汁",
+        baseServings: 2,
+        cookingOilKcal: 0,
+        cookingOilCost: 0,
+        ingredients: [
+          { name: "鱸魚（切段或整尾）", amount: 1, unit: "條", kcal: 360, cost: 220 },
+          { name: "老薑", amount: 20, unit: "克", kcal: 10, cost: 6 },
+          { name: "青蔥", amount: 2, unit: "根", kcal: 12, cost: 8 },
+          { name: "米酒", amount: 1, unit: "大匙", kcal: 25, cost: 5 },
+          { name: "薄鹽醬油", amount: 2, unit: "大匙", kcal: 20, cost: 6 },
+          { name: "香油或熱油", amount: 1, unit: "大匙", kcal: 120, cost: 8 }
+        ],
+        steps: [
+          {
+            heat: "備料 · 醃魚",
+            text: "鱸魚洗淨擦乾，魚身兩側斜劃刀口，抹少許鹽與米酒靜置去腥；薑切片、蔥切絲與蔥段備用。",
+            seconds: 0
+          },
+          {
+            heat: "旺火 · 蒸製",
+            text: "蒸鍋水煮至大滾，魚盤鋪上薑片與蔥段放入魚身，蓋鍋旺火蒸熟至肉質剛好離骨。",
+            seconds: 480
+          },
+          {
+            heat: "調汁 · 激香",
+            text: "取出魚盤倒掉多餘腥水並撿去舊蔥薑，鋪上新鮮蔥絲，淋上醬油後澆入燒熱的油激出香氣。",
+            seconds: 30
+          }
+        ]
+      },
+      mapoTofu: {
+        id: "mapoTofu",
+        tabLabel: "麻婆豆腐",
+        kicker: "川味濃醇 · 麻辣鮮香",
+        title: "麻婆豆腐",
+        subtitle: "豆瓣炒紅油、嫩豆腐入味不碎，麻香與辣韻層層堆疊",
+        seal: "麻香四溢",
+        tip: "豆腐先汆水定型，勾薄芡分次推勻不易破",
+        baseServings: 2,
+        cookingOilKcal: 120,
+        cookingOilCost: 5,
+        ingredients: [
+          { name: "嫩豆腐", amount: 1, unit: "盒", kcal: 165, cost: 28 },
+          { name: "豬絞肉", amount: 100, unit: "克", kcal: 265, cost: 45 },
+          { name: "辣豆瓣醬", amount: 1, unit: "大匙", kcal: 25, cost: 8 },
+          { name: "蒜末", amount: 1, unit: "茶匙", kcal: 6, cost: 3 },
+          { name: "花椒粉", amount: 0.5, unit: "茶匙", kcal: 6, cost: 4 },
+          { name: "太白粉水", amount: 1.5, unit: "大匙", kcal: 42, cost: 3 }
+        ],
+        steps: [
+          {
+            heat: "備料 · 汆燙",
+            text: "嫩豆腐切小丁，放入加了少許鹽的熱水中輕燙去豆腥並定型，撈起瀝乾。",
+            seconds: 90
+          },
+          {
+            heat: "中小火 · 炒香",
+            text: "起鍋熱油下豬絞肉煸炒至變色出油，加入辣豆瓣醬與蒜末小火炒出紅油與醬香。",
+            seconds: 90
+          },
+          {
+            heat: "中火 · 煨煮勾芡",
+            text: "倒入適量清水或高湯煮滾後放入豆腐輕推入味，分次淋入太白粉水勾薄芡，最後撒上花椒粉增麻即可起鍋。",
+            seconds: 120
+          }
+        ]
+      }
     };
 
+    const dishOrder = ["tomatoEgg", "steamedPerch", "mapoTofu"];
+
+    let currentDishId = "tomatoEgg";
     let currentServings = 2;
     let currentStep = 0;
     let timerInterval = null;
+    let remainingSeconds = 0;
+    let isTimerRunning = false;
 
-    function renderIngredients() {
-      const ratio = currentServings / recipe.baseServings;
-      const ul = document.getElementById("ingredients-list");
-      ul.innerHTML = "";
-      recipe.ingredients.forEach((item, idx) => {
-        const qty = Number((item.amount * ratio).toFixed(2));
-        const li = document.createElement("li");
-        li.innerHTML = `<label><input type="checkbox" id="ing-${idx}"> ${item.name}：<strong>${qty}</strong> ${item.unit}</label>`;
-        ul.appendChild(li);
+    function getCurrentRecipe() {
+      return recipes[currentDishId];
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m} 分 ${String(s).padStart(2, "0")} 秒（${sec} 秒）` : `${sec} 秒`;
+    }
+
+    function computeTotals(recipe, servings) {
+      const ratio = servings / recipe.baseServings;
+      const baseKcal =
+        recipe.ingredients.reduce((sum, item) => sum + (item.kcal || 0), 0) +
+        (recipe.cookingOilKcal || 0);
+      const baseCost =
+        recipe.ingredients.reduce((sum, item) => sum + (item.cost || 0), 0) +
+        (recipe.cookingOilCost || 0);
+
+      const totalKcal = Math.round(baseKcal * ratio);
+      const perServingKcal = Math.round(totalKcal / servings);
+
+      const totalCost = Math.round(baseCost * ratio);
+      const perServingCost = Math.round(totalCost / servings);
+
+      return { totalKcal, perServingKcal, totalCost, perServingCost };
+    }
+
+    function renderSummary() {
+      const recipe = getCurrentRecipe();
+      const { totalKcal, perServingKcal, totalCost, perServingCost } = computeTotals(recipe, currentServings);
+
+      document.getElementById("total-kcal").textContent = totalKcal.toLocaleString("zh-Hant");
+      document.getElementById("per-serving-kcal").textContent = `約 ${perServingKcal.toLocaleString("zh-Hant")} kcal / 人`;
+
+      document.getElementById("total-cost").textContent = totalCost.toLocaleString("zh-Hant");
+      document.getElementById("per-serving-cost").textContent = `約 ${perServingCost.toLocaleString("zh-Hant")} 元 / 人`;
+    }
+
+    function renderDishTabs() {
+      const tabsContainer = document.getElementById("dish-tabs");
+      tabsContainer.innerHTML = "";
+
+      dishOrder.forEach((id) => {
+        const item = recipes[id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.ariaSelected = String(id === currentDishId);
+        btn.className = `dish-tab${id === currentDishId ? " active-dish" : ""}`;
+        btn.textContent = item.tabLabel;
+        btn.addEventListener("click", () => selectDish(id));
+        tabsContainer.appendChild(btn);
       });
     }
 
-    function renderStep() {
-      clearInterval(timerInterval);
-      document.getElementById("timer-display").textContent = "";
+    function renderHeader() {
+      const recipe = getCurrentRecipe();
+      document.title = `膳錄 · ${recipe.title}`;
+      document.getElementById("recipe-kicker").textContent = recipe.kicker;
+      document.getElementById("recipe-title").textContent = recipe.title;
+      document.getElementById("recipe-subtitle").textContent = recipe.subtitle;
+      document.getElementById("recipe-seal").textContent = recipe.seal;
+      document.getElementById("step-tip").textContent = recipe.tip;
+    }
+
+    function updateIngredientCounter() {
+      const recipe = getCurrentRecipe();
+      const total = recipe.ingredients.length;
+      const checked = document.querySelectorAll('#ingredients-list input[type="checkbox"]:checked').length;
+      document.getElementById("ing-counter").textContent = `已備 ${checked} / ${total} 項`;
+    }
+
+    function renderIngredients() {
+      const recipe = getCurrentRecipe();
+      const ratio = currentServings / recipe.baseServings;
+      const ul = document.getElementById("ingredients-list");
+      const previousChecked = new Set(
+        Array.from(ul.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.dataset.idx)
+      );
+
+      ul.innerHTML = "";
+      recipe.ingredients.forEach((item, idx) => {
+        const qty = Number((item.amount * ratio).toFixed(2));
+        const itemKcal = Math.round((item.kcal || 0) * ratio);
+        const itemCost = Math.round((item.cost || 0) * ratio);
+
+        const li = document.createElement("li");
+        const isChecked = previousChecked.has(String(idx));
+        li.className = `ing-item${isChecked ? " checked" : ""}`;
+
+        const label = document.createElement("label");
+        const left = document.createElement("span");
+        left.className = "ing-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `ing-${currentDishId}-${idx}`;
+        checkbox.dataset.idx = String(idx);
+        checkbox.checked = isChecked;
+        checkbox.addEventListener("change", () => {
+          li.classList.toggle("checked", checkbox.checked);
+          updateIngredientCounter();
+        });
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "ing-name";
+        nameSpan.textContent = item.name;
+
+        const right = document.createElement("span");
+        right.className = "ing-right";
+
+        const qtySpan = document.createElement("span");
+        qtySpan.className = "ing-qty";
+        qtySpan.textContent = `${qty} ${item.unit}`;
+
+        const subSpan = document.createElement("span");
+        subSpan.className = "ing-sub";
+        subSpan.textContent = `${itemKcal} kcal · 約 ${itemCost} 元`;
+
+        left.append(checkbox, nameSpan);
+        right.append(qtySpan, subSpan);
+        label.append(left, right);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+
+      updateIngredientCounter();
+      renderSummary();
+    }
+
+    function renderProgress() {
+      const recipe = getCurrentRecipe();
+      const bar = document.getElementById("step-progress");
+      bar.style.gridTemplateColumns = `repeat(${recipe.steps.length}, 1fr)`;
+      bar.innerHTML = "";
+      recipe.steps.forEach((_, idx) => {
+        const pip = document.createElement("div");
+        pip.className = "step-pip";
+        if (idx < currentStep) pip.classList.add("done");
+        else if (idx === currentStep) pip.classList.add("current");
+        bar.appendChild(pip);
+      });
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      isTimerRunning = false;
+    }
+
+    function syncTimerUI() {
+      const recipe = getCurrentRecipe();
       const step = recipe.steps[currentStep];
-      document.getElementById("step-indicator").textContent = `步驟 ${currentStep + 1} / ${recipe.steps.length}`;
+      const row = document.getElementById("timer-row");
+      const btn = document.getElementById("timer-btn");
+      const display = document.getElementById("timer-display");
+
+      if (!step.seconds || step.seconds <= 0) {
+        row.hidden = true;
+        display.textContent = "";
+        display.classList.remove("done");
+        return;
+      }
+
+      row.hidden = false;
+      display.classList.remove("done");
+
+      if (remainingSeconds <= 0) {
+        btn.textContent = `再計時（${step.seconds} 秒）`;
+        display.textContent = "火候已到，可進行下一步";
+        display.classList.add("done");
+      } else if (isTimerRunning) {
+        btn.textContent = "暫停計時";
+        display.textContent = `倒數中：剩餘 ${formatClock(remainingSeconds)}`;
+      } else if (remainingSeconds < step.seconds) {
+        btn.textContent = "繼續計時";
+        display.textContent = `已暫停：剩餘 ${formatClock(remainingSeconds)}`;
+      } else {
+        btn.textContent = `啟動計時（${step.seconds} 秒）`;
+        display.textContent = `預設 ${formatClock(remainingSeconds)}`;
+      }
+    }
+
+    function renderStep() {
+      const recipe = getCurrentRecipe();
+      stopTimerInterval();
+      const step = recipe.steps[currentStep];
+      remainingSeconds = step.seconds || 0;
+
+      document.getElementById("step-counter").textContent = `第 ${currentStep + 1} / ${recipe.steps.length} 道`;
+      document.getElementById("step-indicator").textContent = `第 ${currentStep + 1} 序`;
+      document.getElementById("step-heat").textContent = step.heat || "掌勺";
       document.getElementById("step-text").textContent = step.text;
 
-      const timerBtn = document.getElementById("timer-btn");
-      if (step.seconds > 0) {
-        timerBtn.style.display = "inline-block";
-        timerBtn.textContent = `啟動計時（${step.seconds} 秒）`;
-      } else {
-        timerBtn.style.display = "none";
-      }
+      document.getElementById("prev-btn").disabled = currentStep === 0;
+      document.getElementById("next-btn").disabled = currentStep === recipe.steps.length - 1;
+
+      renderProgress();
+      syncTimerUI();
+    }
+
+    function selectDish(dishId) {
+      if (!recipes[dishId]) return;
+      currentDishId = dishId;
+      currentStep = 0;
+      document.getElementById("ingredients-list").innerHTML = "";
+      renderDishTabs();
+      renderHeader();
+      renderIngredients();
+      renderStep();
     }
 
     function setServings(n) {
       currentServings = n;
-      [1, 2, 4].forEach(num => {
+      [1, 2, 4].forEach((num) => {
         document.getElementById(`btn-${num}`).classList.toggle("active-btn", num === n);
       });
       renderIngredients();
     }
 
     function prevStep() {
-      if (currentStep > 0) { currentStep--; renderStep(); }
+      if (currentStep > 0) {
+        currentStep--;
+        renderStep();
+      }
     }
 
     function nextStep() {
-      if (currentStep < recipe.steps.length - 1) { currentStep++; renderStep(); }
+      const recipe = getCurrentRecipe();
+      if (currentStep < recipe.steps.length - 1) {
+        currentStep++;
+        renderStep();
+      }
     }
 
-    function startTimer() {
-      clearInterval(timerInterval);
-      let left = recipe.steps[currentStep].seconds;
-      const display = document.getElementById("timer-display");
-      display.textContent = `剩餘 ${left} 秒`;
+    function toggleTimer() {
+      const recipe = getCurrentRecipe();
+      const total = recipe.steps[currentStep].seconds || 0;
+      if (total <= 0) return;
+
+      if (isTimerRunning) {
+        stopTimerInterval();
+        syncTimerUI();
+        return;
+      }
+
+      if (remainingSeconds <= 0) {
+        remainingSeconds = total;
+      }
+
+      isTimerRunning = true;
+      syncTimerUI();
+
       timerInterval = setInterval(() => {
-        left--;
-        if (left <= 0) {
-          clearInterval(timerInterval);
-          display.textContent = "時間到！";
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          stopTimerInterval();
+          syncTimerUI();
         } else {
-          display.textContent = `剩餘 ${left} 秒`;
+          syncTimerUI();
         }
       }, 1000);
     }
 
-    document.getElementById("recipe-title").textContent = recipe.title;
+    function resetTimer() {
+      const recipe = getCurrentRecipe();
+      stopTimerInterval();
+      remainingSeconds = recipe.steps[currentStep].seconds || 0;
+      syncTimerUI();
+    }
+
+    renderDishTabs();
+    renderHeader();
     renderIngredients();
     renderStep();
   </script>
