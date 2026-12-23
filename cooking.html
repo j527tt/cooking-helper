@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>膳錄 · 中華料理互動手冊</title>
+  <title>雙冊膳錄 · 中西料理互動手冊</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --paper: #f5f0e6;
@@ -15,13 +15,43 @@
       --ink: #1e1b18;
       --ink-muted: #5c5349;
       --ink-faint: #8c8072;
-      --cinnabar: #9e2a2b;
-      --cinnabar-deep: #7a1d1e;
+      --accent: #9e2a2b;
+      --accent-deep: #7a1d1e;
+      --accent-soft: rgba(158, 42, 43, 0.05);
       --celadon: #2f5d50;
       --ochre: #9a6b26;
       --line: rgba(46, 36, 26, 0.16);
       --line-strong: rgba(46, 36, 26, 0.34);
       --shadow: 0 18px 42px rgba(34, 24, 15, 0.08), 0 2px 6px rgba(34, 24, 15, 0.05);
+      --title-font: "LXGW WenKai TC", "Noto Serif TC", serif;
+    }
+
+    /* 西式主題變數：溫潤奶油、深橄欖與勃根地酒紅 */
+    body.cuisine-western {
+      --paper: #f2ede4;
+      --paper-elevated: #faf7f2;
+      --paper-ruled: rgba(92, 76, 60, 0.055);
+      --ink: #221d1a;
+      --ink-muted: #5e544b;
+      --ink-faint: #8d8175;
+      --accent: #6e2630;
+      --accent-deep: #4e1820;
+      --accent-soft: rgba(110, 38, 48, 0.05);
+      --celadon: #395849;
+      --ochre: #8b5e2b;
+      --line: rgba(52, 40, 30, 0.15);
+      --line-strong: rgba(52, 40, 30, 0.32);
+      --title-font: "Cormorant Garamond", "Noto Serif TC", serif;
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(110, 38, 48, 0.045), transparent 44%),
+        radial-gradient(circle at 86% 88%, rgba(57, 88, 73, 0.05), transparent 46%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          var(--paper-ruled) 31px,
+          var(--paper-ruled) 32px
+        );
     }
 
     * {
@@ -46,10 +76,11 @@
           var(--paper-ruled) 32px
         );
       padding: 2.5rem 1.25rem 4rem;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .scroll-sheet {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       background: var(--paper-elevated);
       border: 1px solid var(--line-strong);
@@ -58,13 +89,58 @@
       padding: 2.25rem 2.25rem 2.5rem;
     }
 
-    /* 古籍雙線邊框 */
+    /* 雙線內框 */
     .scroll-sheet::before {
       content: "";
       position: absolute;
       inset: 7px;
       border: 1px solid var(--line);
       pointer-events: none;
+    }
+
+    /* 頂部中西式雙冊切換列 */
+    .cuisine-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cuisine-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.1rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .cuisine-btn .c-main {
+      font-family: var(--title-font);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .cuisine-btn .c-sub {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      opacity: 0.8;
+    }
+
+    .cuisine-btn.active-cuisine,
+    .cuisine-btn.active-cuisine:hover:not(:disabled) {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    .cuisine-btn.active-cuisine .c-sub {
+      color: rgba(251, 248, 242, 0.78);
     }
 
     /* 菜譜切換列 */
@@ -100,7 +176,7 @@
       font-weight: 700;
     }
 
-    /* 頂部卷軸眉批與朱文印章 */
+    /* 頂部卷軸眉批與徽記／印章 */
     .masthead {
       display: flex;
       justify-content: space-between;
@@ -113,19 +189,19 @@
 
     .kicker {
       font-size: 0.82rem;
-      letter-spacing: 0.28em;
-      color: var(--cinnabar);
+      letter-spacing: 0.24em;
+      color: var(--accent);
       font-weight: 700;
       margin-bottom: 0.35rem;
     }
 
     h1#recipe-title {
       margin: 0;
-      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
+      font-family: var(--title-font);
       font-size: clamp(2rem, 4.5vw, 2.75rem);
       font-weight: 700;
-      letter-spacing: 0.08em;
-      line-height: 1.25;
+      letter-spacing: 0.06em;
+      line-height: 1.22;
       color: var(--ink);
     }
 
@@ -145,12 +221,21 @@
       font-weight: 700;
       letter-spacing: 0.18em;
       color: #fbf8f2;
-      background: var(--cinnabar);
-      border: 1px solid var(--cinnabar-deep);
+      background: var(--accent);
+      border: 1px solid var(--accent-deep);
       padding: 0.55rem 0.38rem;
       border-radius: 3px;
       box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.35);
       user-select: none;
+    }
+
+    body.cuisine-western .seal {
+      writing-mode: horizontal-tb;
+      border-radius: 2px;
+      padding: 0.5rem 0.75rem;
+      letter-spacing: 0.14em;
+      font-family: "Cormorant Garamond", "Noto Serif TC", serif;
+      font-size: 0.95rem;
     }
 
     /* 份量控制列 */
@@ -219,8 +304,8 @@
     }
 
     .metric-total {
-      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
-      font-size: 1.45rem;
+      font-family: var(--title-font);
+      font-size: 1.5rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
@@ -269,9 +354,9 @@
     }
 
     button:hover:not(:disabled) {
-      border-color: var(--cinnabar);
-      color: var(--cinnabar);
-      background: rgba(158, 42, 43, 0.04);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
     button:active:not(:disabled) {
@@ -285,8 +370,8 @@
 
     .active-btn,
     .active-btn:hover:not(:disabled) {
-      background: var(--cinnabar);
-      border-color: var(--cinnabar-deep);
+      background: var(--accent);
+      border-color: var(--accent-deep);
       color: #fbf8f2;
       font-weight: 600;
     }
@@ -331,10 +416,10 @@
 
     .section-header h2 {
       margin: 0;
-      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
-      font-size: 1.35rem;
+      font-family: var(--title-font);
+      font-size: 1.4rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--ink);
       display: flex;
       align-items: center;
@@ -344,7 +429,7 @@
     .section-header h2::before {
       content: "◆";
       font-size: 0.72rem;
-      color: var(--cinnabar);
+      color: var(--accent);
     }
 
     .section-meta {
@@ -473,14 +558,14 @@
     }
 
     .step-pip.current {
-      background: var(--cinnabar);
+      background: var(--accent);
     }
 
     /* 烹調步驟卡 */
     .step-box {
       background: var(--paper);
       border: 1px solid var(--line);
-      border-left: 4px solid var(--cinnabar);
+      border-left: 4px solid var(--accent);
       padding: 1.25rem 1.35rem;
       margin-bottom: 1.1rem;
     }
@@ -494,10 +579,10 @@
     }
 
     #step-indicator {
-      font-family: "LXGW WenKai TC", "Noto Serif TC", serif;
-      font-size: 1rem;
+      font-family: var(--title-font);
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--cinnabar);
+      color: var(--accent);
       letter-spacing: 0.08em;
     }
 
@@ -541,7 +626,7 @@
     }
 
     #timer-display.done {
-      color: var(--cinnabar);
+      color: var(--accent);
     }
 
     .step-nav {
@@ -554,6 +639,10 @@
     @media (max-width: 560px) {
       .scroll-sheet {
         padding: 1.5rem 1.15rem 1.85rem;
+      }
+
+      .cuisine-bar {
+        grid-template-columns: 1fr;
       }
 
       .step-nav {
@@ -573,8 +662,19 @@
 </head>
 <body>
   <main class="scroll-sheet">
+    <nav class="cuisine-bar" aria-label="切換菜系">
+      <button id="cuisine-chinese" type="button" class="cuisine-btn active-cuisine" onclick="selectCuisine('chinese')">
+        <span class="c-main">中式膳錄</span>
+        <span class="c-sub">CHINESE CUISINE · 三道經典</span>
+      </button>
+      <button id="cuisine-western" type="button" class="cuisine-btn" onclick="selectCuisine('western')">
+        <span class="c-main">西式饗宴</span>
+        <span class="c-sub">WESTERN TABLE · 三道精選</span>
+      </button>
+    </nav>
+
     <nav class="dish-switcher" aria-label="切換菜譜">
-      <span class="dish-switcher-label">選譜</span>
+      <span id="dish-switcher-label" class="dish-switcher-label">選譜</span>
       <div id="dish-tabs" class="dish-tabs" role="tablist" aria-label="菜色列表"></div>
     </nav>
 
@@ -584,15 +684,15 @@
         <h1 id="recipe-title"></h1>
         <p id="recipe-subtitle" class="subtitle"></p>
       </div>
-      <div id="recipe-seal" class="seal" aria-label="膳錄印章"></div>
+      <div id="recipe-seal" class="seal" aria-label="菜譜徽記"></div>
     </header>
 
     <section class="servings-bar" aria-label="用餐份量設定">
-      <span class="servings-label">席次份量</span>
+      <span id="servings-label" class="servings-label">席次份量</span>
       <div class="btn-group" role="group" aria-label="選擇份量">
-        <button id="btn-1" type="button" onclick="setServings(1)">一人獨酌</button>
-        <button id="btn-2" type="button" onclick="setServings(2)" class="active-btn">二人對坐</button>
-        <button id="btn-4" type="button" onclick="setServings(4)">四人合席</button>
+        <button id="btn-1" type="button" onclick="setServings(1)"></button>
+        <button id="btn-2" type="button" onclick="setServings(2)" class="active-btn"></button>
+        <button id="btn-4" type="button" onclick="setServings(4)"></button>
       </div>
     </section>
 
@@ -663,135 +763,269 @@
   </main>
 
   <script>
-    // kcal 與 cost 皆為每「基準份量（baseServings）」下該項食材的估計值
-    const recipes = {
-      tomatoEgg: {
-        id: "tomatoEgg",
-        tabLabel: "番茄炒蛋",
-        kicker: "家常膳錄 · 火候與分寸",
-        title: "番茄炒蛋",
-        subtitle: "酸甜潤口、蛋嫩汁濃，依食客席次自動推算用料、熱量與成本",
-        seal: "食必求真",
-        tip: "依序掌勺，切忌急火焦底",
-        baseServings: 2,
-        cookingOilKcal: 120,
-        cookingOilCost: 5,
-        ingredients: [
-          { name: "雞蛋", amount: 3, unit: "顆", kcal: 216, cost: 24 },
-          { name: "牛番茄", amount: 2, unit: "顆", kcal: 64, cost: 36 },
-          { name: "鹽巴", amount: 0.5, unit: "茶匙", kcal: 0, cost: 1 },
-          { name: "番茄醬", amount: 1, unit: "大匙", kcal: 18, cost: 4 }
-        ],
-        steps: [
-          {
-            heat: "備料",
-            text: "番茄洗淨切塊；雞蛋打入碗中加少許鹽打散。",
-            seconds: 0
+    const cuisines = {
+      chinese: {
+        id: "chinese",
+        bookName: "中式膳錄",
+        switcherLabel: "選譜",
+        servingsLabel: "席次份量",
+        servingLabels: { 1: "一人獨酌", 2: "二人對坐", 4: "四人合席" },
+        order: ["tomatoEgg", "steamedPerch", "mapoTofu"],
+        defaultDish: "tomatoEgg",
+        recipes: {
+          tomatoEgg: {
+            id: "tomatoEgg",
+            tabLabel: "番茄炒蛋",
+            kicker: "家常膳錄 · 火候與分寸",
+            title: "番茄炒蛋",
+            subtitle: "酸甜潤口、蛋嫩汁濃，依食客席次自動推算用料、熱量與成本",
+            seal: "食必求真",
+            tip: "依序掌勺，切忌急火焦底",
+            baseServings: 2,
+            cookingOilKcal: 120,
+            cookingOilCost: 5,
+            ingredients: [
+              { name: "雞蛋", amount: 3, unit: "顆", kcal: 216, cost: 24 },
+              { name: "牛番茄", amount: 2, unit: "顆", kcal: 64, cost: 36 },
+              { name: "鹽巴", amount: 0.5, unit: "茶匙", kcal: 0, cost: 1 },
+              { name: "番茄醬", amount: 1, unit: "大匙", kcal: 18, cost: 4 }
+            ],
+            steps: [
+              {
+                heat: "備料",
+                text: "番茄洗淨切塊；雞蛋打入碗中加少許鹽打散。",
+                seconds: 0
+              },
+              {
+                heat: "中火 · 滑蛋",
+                text: "熱鍋倒油，倒入蛋液炒至約七分熟後先盛起備用。",
+                seconds: 60
+              },
+              {
+                heat: "中小火 · 出汁",
+                text: "原鍋下番茄拌炒出汁，加番茄醬與少許水中小火燉煮。",
+                seconds: 120
+              },
+              {
+                heat: "大火 · 勾芡收汁",
+                text: "倒回炒蛋快速拌勻，試味道加鹽即可起鍋。",
+                seconds: 0
+              }
+            ]
           },
-          {
-            heat: "中火 · 滑蛋",
-            text: "熱鍋倒油，倒入蛋液炒至約七分熟後先盛起備用。",
-            seconds: 60
+          steamedPerch: {
+            id: "steamedPerch",
+            tabLabel: "清蒸鱸魚",
+            kicker: "蒸鮮雅饌 · 去腥守嫩",
+            title: "清蒸鱸魚",
+            subtitle: "水沸入鍋、鎖住魚汁，蔥絲薑絲提鮮而不搶味",
+            seal: "鮮嫩清雅",
+            tip: "水滾再入蒸鍋，蒸熟後倒掉腥水再淋汁",
+            baseServings: 2,
+            cookingOilKcal: 0,
+            cookingOilCost: 0,
+            ingredients: [
+              { name: "鱸魚（切段或整尾）", amount: 1, unit: "條", kcal: 360, cost: 220 },
+              { name: "老薑", amount: 20, unit: "克", kcal: 10, cost: 6 },
+              { name: "青蔥", amount: 2, unit: "根", kcal: 12, cost: 8 },
+              { name: "米酒", amount: 1, unit: "大匙", kcal: 25, cost: 5 },
+              { name: "薄鹽醬油", amount: 2, unit: "大匙", kcal: 20, cost: 6 },
+              { name: "香油或熱油", amount: 1, unit: "大匙", kcal: 120, cost: 8 }
+            ],
+            steps: [
+              {
+                heat: "備料 · 醃魚",
+                text: "鱸魚洗淨擦乾，魚身兩側斜劃刀口，抹少許鹽與米酒靜置去腥；薑切片、蔥切絲與蔥段備用。",
+                seconds: 0
+              },
+              {
+                heat: "旺火 · 蒸製",
+                text: "蒸鍋水煮至大滾，魚盤鋪上薑片與蔥段放入魚身，蓋鍋旺火蒸熟至肉質剛好離骨。",
+                seconds: 480
+              },
+              {
+                heat: "調汁 · 激香",
+                text: "取出魚盤倒掉多餘腥水並撿去舊蔥薑，鋪上新鮮蔥絲，淋上醬油後澆入燒熱的油激出香氣。",
+                seconds: 30
+              }
+            ]
           },
-          {
-            heat: "中小火 · 出汁",
-            text: "原鍋下番茄拌炒出汁，加番茄醬與少許水中小火燉煮。",
-            seconds: 120
-          },
-          {
-            heat: "大火 · 勾芡收汁",
-            text: "倒回炒蛋快速拌勻，試味道加鹽即可起鍋。",
-            seconds: 0
+          mapoTofu: {
+            id: "mapoTofu",
+            tabLabel: "麻婆豆腐",
+            kicker: "川味濃醇 · 麻辣鮮香",
+            title: "麻婆豆腐",
+            subtitle: "豆瓣炒紅油、嫩豆腐入味不碎，麻香與辣韻層層堆疊",
+            seal: "麻香四溢",
+            tip: "豆腐先汆水定型，勾薄芡分次推勻不易破",
+            baseServings: 2,
+            cookingOilKcal: 120,
+            cookingOilCost: 5,
+            ingredients: [
+              { name: "嫩豆腐", amount: 1, unit: "盒", kcal: 165, cost: 28 },
+              { name: "豬絞肉", amount: 100, unit: "克", kcal: 265, cost: 45 },
+              { name: "辣豆瓣醬", amount: 1, unit: "大匙", kcal: 25, cost: 8 },
+              { name: "蒜末", amount: 1, unit: "茶匙", kcal: 6, cost: 3 },
+              { name: "花椒粉", amount: 0.5, unit: "茶匙", kcal: 6, cost: 4 },
+              { name: "太白粉水", amount: 1.5, unit: "大匙", kcal: 42, cost: 3 }
+            ],
+            steps: [
+              {
+                heat: "備料 · 汆燙",
+                text: "嫩豆腐切小丁，放入加了少許鹽的熱水中輕燙去豆腥並定型，撈起瀝乾。",
+                seconds: 90
+              },
+              {
+                heat: "中小火 · 炒香",
+                text: "起鍋熱油下豬絞肉煸炒至變色出油，加入辣豆瓣醬與蒜末小火炒出紅油與醬香。",
+                seconds: 90
+              },
+              {
+                heat: "中火 · 煨煮勾芡",
+                text: "倒入適量清水或高湯煮滾後放入豆腐輕推入味，分次淋入太白粉水勾薄芡，最後撒上花椒粉增麻即可起鍋。",
+                seconds: 120
+              }
+            ]
           }
-        ]
+        }
       },
-      steamedPerch: {
-        id: "steamedPerch",
-        tabLabel: "清蒸鱸魚",
-        kicker: "蒸鮮雅饌 · 去腥守嫩",
-        title: "清蒸鱸魚",
-        subtitle: "水沸入鍋、鎖住魚汁，蔥絲薑絲提鮮而不搶味",
-        seal: "鮮嫩清雅",
-        tip: "水滾再入蒸鍋，蒸熟後倒掉腥水再淋汁",
-        baseServings: 2,
-        cookingOilKcal: 0,
-        cookingOilCost: 0,
-        ingredients: [
-          { name: "鱸魚（切段或整尾）", amount: 1, unit: "條", kcal: 360, cost: 220 },
-          { name: "老薑", amount: 20, unit: "克", kcal: 10, cost: 6 },
-          { name: "青蔥", amount: 2, unit: "根", kcal: 12, cost: 8 },
-          { name: "米酒", amount: 1, unit: "大匙", kcal: 25, cost: 5 },
-          { name: "薄鹽醬油", amount: 2, unit: "大匙", kcal: 20, cost: 6 },
-          { name: "香油或熱油", amount: 1, unit: "大匙", kcal: 120, cost: 8 }
-        ],
-        steps: [
-          {
-            heat: "備料 · 醃魚",
-            text: "鱸魚洗淨擦乾，魚身兩側斜劃刀口，抹少許鹽與米酒靜置去腥；薑切片、蔥切絲與蔥段備用。",
-            seconds: 0
+      western: {
+        id: "western",
+        bookName: "西式饗宴",
+        switcherLabel: "菜單",
+        servingsLabel: "用餐人數",
+        servingLabels: { 1: "1 人份", 2: "2 人份", 4: "4 人份" },
+        order: ["tomatoSoup", "caramelPudding", "wineLambShank"],
+        defaultDish: "tomatoSoup",
+        recipes: {
+          tomatoSoup: {
+            id: "tomatoSoup",
+            tabLabel: "番茄田園濃湯",
+            kicker: "法義家常 · 焙香與絲滑質地",
+            title: "番茄田園濃湯",
+            subtitle: "洋蔥與番茄慢熬出自然甘甜，打碎過篩後口感圓潤絲滑",
+            seal: "ATELIER",
+            tip: "洋蔥與番茄先炒出焦糖化甜味，湯底會更濃郁",
+            baseServings: 2,
+            cookingOilKcal: 120,
+            cookingOilCost: 5,
+            ingredients: [
+              { name: "牛番茄", amount: 3, unit: "顆", kcal: 96, cost: 54 },
+              { name: "洋蔥", amount: 0.5, unit: "顆", kcal: 32, cost: 12 },
+              { name: "蒜瓣", amount: 2, unit: "瓣", kcal: 10, cost: 4 },
+              { name: "無鹽奶油", amount: 15, unit: "克", kcal: 108, cost: 14 },
+              { name: "蔬菜高湯", amount: 300, unit: "毫升", kcal: 30, cost: 15 },
+              { name: "鮮奶油或羅勒葉", amount: 30, unit: "毫升", kcal: 95, cost: 18 }
+            ],
+            steps: [
+              {
+                heat: "備料 · 切丁",
+                text: "牛番茄去蒂切塊、洋蔥切丁、蒜瓣切片；若偏好更細緻口感，可先將番茄劃十字燙水去皮。",
+                seconds: 0
+              },
+              {
+                heat: "中小火 · 炒香蔬菜",
+                text: "鍋中融化無鹽奶油並加入少許橄欖油，放入洋蔥與蒜片炒至半透明微金黃，再下番茄拌炒出汁。",
+                seconds: 180
+              },
+              {
+                heat: "小火 · 燉煮打泥",
+                text: "倒入蔬菜高湯煮滾後轉小火加蓋燉煮，離火略涼後用調理機打勻，回鍋調入鹽與黑胡椒，淋上鮮奶油或羅勒葉即可。",
+                seconds: 240
+              }
+            ]
           },
-          {
-            heat: "旺火 · 蒸製",
-            text: "蒸鍋水煮至大滾，魚盤鋪上薑片與蔥段放入魚身，蓋鍋旺火蒸熟至肉質剛好離骨。",
-            seconds: 480
+          caramelPudding: {
+            id: "caramelPudding",
+            tabLabel: "蒸烤焦糖香草布丁",
+            kicker: "經典甜點 · 琥珀焦糖與細緻蛋奶",
+            title: "蒸烤焦糖香草布丁",
+            subtitle: "砂糖熬至深琥珀色鎖住香氣，隔水蒸烤讓布丁體無氣孔如絲緞",
+            seal: "DESSERT",
+            tip: "熬焦糖切勿過度攪拌以免返砂，布丁液需過篩更細緻",
+            baseServings: 2,
+            cookingOilKcal: 0,
+            cookingOilCost: 0,
+            ingredients: [
+              { name: "全蛋", amount: 2, unit: "顆", kcal: 144, cost: 16 },
+              { name: "全脂鮮奶", amount: 220, unit: "毫升", kcal: 145, cost: 22 },
+              { name: "細砂糖（布丁＋焦糖）", amount: 55, unit: "克", kcal: 215, cost: 8 },
+              { name: "香草莢或香草精", amount: 0.5, unit: "茶匙", kcal: 5, cost: 12 },
+              { name: "焦糖用清水", amount: 1, unit: "大匙", kcal: 0, cost: 0 }
+            ],
+            steps: [
+              {
+                heat: "中火 · 熬煮焦糖",
+                text: "細砂糖加清水放入厚底小鍋，中火加熱至起泡並轉為深琥珀色，迅速倒入耐熱布丁杯底冷卻凝固。",
+                seconds: 150
+              },
+              {
+                heat: "微溫 · 調製蛋奶液",
+                text: "鮮奶加香草精加熱至微溫不沸騰；全蛋與糖輕柔打散（避免打發產生大量氣泡），緩緩沖入鮮奶拌勻並過篩。",
+                seconds: 0
+              },
+              {
+                heat: "隔水蒸烤 · 凝固",
+                text: "將蛋奶液倒入焦糖杯中，放入烤盤或蒸鍋並注入熱水至杯身約一半高度，以中小火或 150°C 隔水蒸烤至表面微晃即成，冷藏後風味更佳。",
+                seconds: 600
+              }
+            ]
           },
-          {
-            heat: "調汁 · 激香",
-            text: "取出魚盤倒掉多餘腥水並撿去舊蔥薑，鋪上新鮮蔥絲，淋上醬油後澆入燒熱的油激出香氣。",
-            seconds: 30
+          wineLambShank: {
+            id: "wineLambShank",
+            tabLabel: "紅酒燉羊膝",
+            kicker: "慢火酒香 · 酥軟脫骨之主菜",
+            title: "紅酒燉羊膝",
+            subtitle: "羊膝先煎鎖香、紅酒與番茄糊慢燉入味，肉質軟嫩滑潤、醬汁醇厚",
+            seal: "CELLAR",
+            tip: "紅酒需先煮滾揮發部分酸澀與酒精，慢燉時保持微滾狀態",
+            baseServings: 2,
+            cookingOilKcal: 120,
+            cookingOilCost: 6,
+            ingredients: [
+              { name: "帶骨羊膝", amount: 2, unit: "支", kcal: 680, cost: 340 },
+              { name: "紅葡萄酒", amount: 250, unit: "毫升", kcal: 205, cost: 75 },
+              { name: "洋蔥＋胡蘿蔔＋西洋芹", amount: 180, unit: "克", kcal: 72, cost: 28 },
+              { name: "番茄糊", amount: 1.5, unit: "大匙", kcal: 24, cost: 10 },
+              { name: "迷迭香與月桂葉", amount: 1, unit: "份", kcal: 4, cost: 10 },
+              { name: "無鹽高湯", amount: 200, unit: "毫升", kcal: 20, cost: 12 }
+            ],
+            steps: [
+              {
+                heat: "中高火 · 煎封羊膝",
+                text: "羊膝擦乾並抹上鹽與黑胡椒，熱油鍋中將各面煎至金黃上色後取出；同鍋放入切塊的洋蔥、胡蘿蔔與西洋芹炒軟。",
+                seconds: 180
+              },
+              {
+                heat: "中火 · 嗆入紅酒",
+                text: "加入番茄糊炒香，倒入紅葡萄酒煮滾並刮起鍋底精華，續煮約 3 分鐘讓酒氣柔和。",
+                seconds: 180
+              },
+              {
+                heat: "小火 · 慢燉收汁",
+                text: "將羊膝放回鍋中，加入高湯與迷迭香、月桂葉，加蓋以小火慢燉至肉質軟嫩易離骨，最後可開蓋略收醬汁並調味。",
+                seconds: 900
+              }
+            ]
           }
-        ]
-      },
-      mapoTofu: {
-        id: "mapoTofu",
-        tabLabel: "麻婆豆腐",
-        kicker: "川味濃醇 · 麻辣鮮香",
-        title: "麻婆豆腐",
-        subtitle: "豆瓣炒紅油、嫩豆腐入味不碎，麻香與辣韻層層堆疊",
-        seal: "麻香四溢",
-        tip: "豆腐先汆水定型，勾薄芡分次推勻不易破",
-        baseServings: 2,
-        cookingOilKcal: 120,
-        cookingOilCost: 5,
-        ingredients: [
-          { name: "嫩豆腐", amount: 1, unit: "盒", kcal: 165, cost: 28 },
-          { name: "豬絞肉", amount: 100, unit: "克", kcal: 265, cost: 45 },
-          { name: "辣豆瓣醬", amount: 1, unit: "大匙", kcal: 25, cost: 8 },
-          { name: "蒜末", amount: 1, unit: "茶匙", kcal: 6, cost: 3 },
-          { name: "花椒粉", amount: 0.5, unit: "茶匙", kcal: 6, cost: 4 },
-          { name: "太白粉水", amount: 1.5, unit: "大匙", kcal: 42, cost: 3 }
-        ],
-        steps: [
-          {
-            heat: "備料 · 汆燙",
-            text: "嫩豆腐切小丁，放入加了少許鹽的熱水中輕燙去豆腥並定型，撈起瀝乾。",
-            seconds: 90
-          },
-          {
-            heat: "中小火 · 炒香",
-            text: "起鍋熱油下豬絞肉煸炒至變色出油，加入辣豆瓣醬與蒜末小火炒出紅油與醬香。",
-            seconds: 90
-          },
-          {
-            heat: "中火 · 煨煮勾芡",
-            text: "倒入適量清水或高湯煮滾後放入豆腐輕推入味，分次淋入太白粉水勾薄芡，最後撒上花椒粉增麻即可起鍋。",
-            seconds: 120
-          }
-        ]
+        }
       }
     };
 
-    const dishOrder = ["tomatoEgg", "steamedPerch", "mapoTofu"];
-
-    let currentDishId = "tomatoEgg";
+    let currentCuisineId = "chinese";
+    let currentDishId = cuisines.chinese.defaultDish;
     let currentServings = 2;
     let currentStep = 0;
     let timerInterval = null;
     let remainingSeconds = 0;
     let isTimerRunning = false;
 
+    function getCurrentCuisine() {
+      return cuisines[currentCuisineId];
+    }
+
     function getCurrentRecipe() {
-      return recipes[currentDishId];
+      return getCurrentCuisine().recipes[currentDishId];
     }
 
     function formatClock(sec) {
@@ -829,12 +1063,30 @@
       document.getElementById("per-serving-cost").textContent = `約 ${perServingCost.toLocaleString("zh-Hant")} 元 / 人`;
     }
 
+    function renderCuisineUI() {
+      const cuisine = getCurrentCuisine();
+      document.body.classList.toggle("cuisine-western", currentCuisineId === "western");
+
+      document.getElementById("cuisine-chinese").classList.toggle("active-cuisine", currentCuisineId === "chinese");
+      document.getElementById("cuisine-western").classList.toggle("active-cuisine", currentCuisineId === "western");
+
+      document.getElementById("dish-switcher-label").textContent = cuisine.switcherLabel;
+      document.getElementById("servings-label").textContent = cuisine.servingsLabel;
+
+      [1, 2, 4].forEach((num) => {
+        const btn = document.getElementById(`btn-${num}`);
+        btn.textContent = cuisine.servingLabels[num];
+        btn.classList.toggle("active-btn", num === currentServings);
+      });
+    }
+
     function renderDishTabs() {
+      const cuisine = getCurrentCuisine();
       const tabsContainer = document.getElementById("dish-tabs");
       tabsContainer.innerHTML = "";
 
-      dishOrder.forEach((id) => {
-        const item = recipes[id];
+      cuisine.order.forEach((id) => {
+        const item = cuisine.recipes[id];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.role = "tab";
@@ -847,8 +1099,9 @@
     }
 
     function renderHeader() {
+      const cuisine = getCurrentCuisine();
       const recipe = getCurrentRecipe();
-      document.title = `膳錄 · ${recipe.title}`;
+      document.title = `${cuisine.bookName} · ${recipe.title}`;
       document.getElementById("recipe-kicker").textContent = recipe.kicker;
       document.getElementById("recipe-title").textContent = recipe.title;
       document.getElementById("recipe-subtitle").textContent = recipe.subtitle;
@@ -887,7 +1140,7 @@
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.id = `ing-${currentDishId}-${idx}`;
+        checkbox.id = `ing-${currentCuisineId}-${currentDishId}-${idx}`;
         checkbox.dataset.idx = String(idx);
         checkbox.checked = isChecked;
         checkbox.addEventListener("change", () => {
@@ -994,8 +1247,22 @@
       syncTimerUI();
     }
 
+    function selectCuisine(cuisineId) {
+      if (!cuisines[cuisineId]) return;
+      currentCuisineId = cuisineId;
+      currentDishId = cuisines[cuisineId].defaultDish;
+      currentStep = 0;
+      document.getElementById("ingredients-list").innerHTML = "";
+      renderCuisineUI();
+      renderDishTabs();
+      renderHeader();
+      renderIngredients();
+      renderStep();
+    }
+
     function selectDish(dishId) {
-      if (!recipes[dishId]) return;
+      const cuisine = getCurrentCuisine();
+      if (!cuisine.recipes[dishId]) return;
       currentDishId = dishId;
       currentStep = 0;
       document.getElementById("ingredients-list").innerHTML = "";
@@ -1065,6 +1332,7 @@
       syncTimerUI();
     }
 
+    renderCuisineUI();
     renderDishTabs();
     renderHeader();
     renderIngredients();
